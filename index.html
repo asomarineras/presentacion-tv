@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Presentación</title>
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+    <style>
+        /* --- AQUÍ PUEDES PERSONALIZAR TU MARCA --- */
+        :root {
+            --color-fondo: #f01a1a; /* Color de fondo general */
+            --color-logo: #ffffff;   /* Color del texto de tu logo */
+        }
+        /* ------------------------------------------- */
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--color-fondo);
+            font-family: sans-serif;
+            position: relative;
+        }
+        .swiper-container {
+            width: 100%;
+            height: 100%;
+        }
+        .swiper-slide {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .swiper-slide img, .swiper-slide video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* 'cover' para llenar pantalla, 'contain' para ver completo */
+        }
+        #logo {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 10;
+            color: var(--color-logo);
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="logo">AmigosMarinera.com</div>
+
+    <div class="swiper-container">
+        <div class="swiper-wrapper">
+            </div>
+    </div>
+
+    <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+    <script>
+        // !!! IMPORTANTE: Pega aquí la URL de tu aplicación web del Paso 2 !!!
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyB67q3gYMqYSU40DMnzysJ45unXT5mtdZcYo8Mp6FdKsjRQxkC7bDgtnr2U4p2GMGw1w/exec';
+
+
+        // --- Configuración del carrusel ---
+        const TIEMPO_ENTRE_IMAGENES_MS = 10000; // 10 segundos
+        // ------------------------------------
+
+        // Inicializa Swiper
+        const swiper = new Swiper('.swiper-container', {
+            loop: true,
+            autoplay: {
+                delay: TIEMPO_ENTRE_IMAGENES_MS,
+                disableOnInteraction: false,
+            },
+        });
+
+        // Función para cargar los archivos
+        async function loadMedia() {
+            try {
+                const response = await fetch(SCRIPT_URL);
+                const mediaFiles = await response.json();
+                
+                const wrapper = document.querySelector('.swiper-wrapper');
+                wrapper.innerHTML = ''; // Limpiamos el carrusel
+
+                mediaFiles.forEach(file => {
+                    const slide = document.createElement('div');
+                    slide.className = 'swiper-slide';
+
+                    if (file.type === 'image') {
+                        slide.innerHTML = `<img src="${file.url}" alt="${file.name}">`;
+                    } else if (file.type === 'video') {
+                        slide.innerHTML = `<video src="${file.url}" autoplay loop muted></video>`;
+                        slide.setAttribute('data-swiper-autoplay', 20000); // Duración del vídeo en ms (ej. 20s)
+                    }
+                    wrapper.appendChild(slide);
+                });
+
+                swiper.update();
+                swiper.slideTo(1, 0); // Ir al primer slide real
+            } catch (error) {
+                console.error('Error al cargar los archivos:', error);
+                document.querySelector('.swiper-wrapper').innerHTML = '<div style="color:white; font-size: 24px;">Error al cargar. Revisa las URLs y los permisos.</div>';
+            }
+        }
+        
+        loadMedia();
+    </script>
+</body>
+</html>
